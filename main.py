@@ -76,7 +76,10 @@ def cover_size(n, adj):
     def expand(candidates, cur):
         # Greedy colouring of the complement: vertices come out grouped by
         # colour, and a vertex coloured k can extend the clique by at most
-        # k, which is the pruning bound.
+        # k, which is the pruning bound.  Locals are bound once because
+        # this runs at every search node.
+        comp_local = comp
+        best_local = best
         vs = []
         cs = []
         colour = 0
@@ -90,16 +93,16 @@ def cover_size(n, adj):
                 vs.append(v)
                 cs.append(colour)
                 uncoloured ^= lsb
-                avail &= ~(comp[v] | lsb)
+                avail &= ~(comp_local[v] | lsb)
         for i in range(len(vs) - 1, -1, -1):
-            if cur + cs[i] <= best[0]:
+            if cur + cs[i] <= best_local[0]:
                 return
             v = vs[i]
-            nxt = candidates & comp[v]
+            nxt = candidates & comp_local[v]
             if nxt:
                 expand(nxt, cur + 1)
-            elif cur + 1 > best[0]:
-                best[0] = cur + 1
+            elif cur + 1 > best_local[0]:
+                best_local[0] = cur + 1
             candidates &= ~(1 << v)
 
     expand(full, 0)
